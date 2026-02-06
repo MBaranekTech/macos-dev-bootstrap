@@ -1,0 +1,27 @@
+brew_packages:
+  # base tools
+  - git
+  - gh
+  - jq
+  - ripgrep
+  - fzf
+  - wget
+  - tree
+
+  # runtimes
+  - node
+  - python@3.12
+
+  # Kubernetes
+  - kubectl
+  - helm
+
+  # IaC
+  - terraform
+  - terragrunt
+
+brew_casks: []
+
+# Full Xcode (optional, default off)
+install_full_xcode: true
+xcode_mas_app_id: 497799835

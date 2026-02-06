@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -eu
+
+echo "==> Checking Xcode Command Line Tools..."
+if ! xcode-select -p >/dev/null 2>&1; then
+  echo "Installing Xcode Command Line Tools..."
+  xcode-select --install || true
+  echo "Complete the installation in the UI and run bootstrap again."
+  exit 0
+fi
+
+echo "==> Installing pipx..."
+if ! command -v pipx >/dev/null 2>&1; then
+  python3 -m pip install --user pipx
+  python3 -m pipx ensurepath
+fi
+
+# Add pipx to PATH for this script
+export PATH="$HOME/.local/bin:$HOME/Library/Python/3.9/bin:$PATH"
+
+echo "==> Installing Ansible..."
+if ! command -v ansible >/dev/null 2>&1; then
+  pipx install ansible
+fi
+
+# CRITICAL FIX: Add ansible venv bin directory to PATH
+# pipx doesn't always expose all ansible binaries to ~/.local/bin
+export PATH="$HOME/.local/pipx/venvs/ansible/bin:$PATH"
+
+# Verify ansible-galaxy is available
+if ! command -v ansible-galaxy >/dev/null 2>&1; then
+  echo "ERROR: ansible-galaxy not found after installation"
+  echo "Current PATH: $PATH"
+  echo ""
+  echo "Trying to fix by reinstalling ansible..."
+  pipx reinstall ansible --force
+  export PATH="$HOME/.local/pipx/venvs/ansible/bin:$PATH"
+  
+  if ! command -v ansible-galaxy >/dev/null 2>&1; then
+    echo "FAILED: ansible-galaxy still not found"
+    echo "Please open a new terminal and manually run:"
+    echo "  export PATH=\"\$HOME/.local/pipx/venvs/ansible/bin:\$PATH\""
+    echo "  ./bin/apply"
+    exit 1
+  fi
+fi
+
+echo "==> Installing Ansible collections..."
+ansible-galaxy collection install -r requirements.yml
+
+echo "==> Running playbook..."
+./bin/apply

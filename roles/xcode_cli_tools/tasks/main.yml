@@ -1,0 +1,16 @@
+- name: Check if Xcode Command Line Tools are installed
+  command: xcode-select -p
+  register: xcode_select
+  changed_when: false
+  failed_when: false
+
+- name: Install Xcode Command Line Tools
+  command: xcode-select --install
+  when: xcode_select.rc != 0
+  changed_when: true
+
+- name: Accept Xcode license if needed
+  command: sudo xcodebuild -license accept
+  when: xcode_select.rc == 0
+  changed_when: false
+  failed_when: false

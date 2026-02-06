@@ -1,0 +1,11 @@
+- name: macOS dev setup (Apple Silicon)
+  hosts: localhost
+  connection: local
+  gather_facts: yes
+
+  vars_files:
+    - group_vars/all.yml
+
+  roles:
+    - xcode_cli_tools
+    - homebrew
